@@ -23,11 +23,11 @@ public static class ContextMenuPatches
         }
 
         [PatchPostfix]
-        public static void Postfix(string caption, TextMeshProUGUI ____text)
+        public static void Postfix(ContextMenuButton __instance, string caption, TextMeshProUGUI ____text)
         {
             if (MultiSelect.Count > 0 && caption == EItemInfoButton.Discard.ToString())
             {
-                ____text.text += " (x" + MultiSelect.Count + ")";
+                __instance._text.text += " (x" + MultiSelect.Count + ")";
             }
         }
     }
