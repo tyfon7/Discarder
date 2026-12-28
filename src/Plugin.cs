@@ -1,12 +1,13 @@
 ﻿using BepInEx;
+using BepInEx.Unity.IL2CPP;
 
 namespace Discarder
 {
-    [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+    [BepInPlugin("com.tyfon.discarder", "Tyfon.Discarder", "6.0.0")]
     [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
-        public void Awake()
+        public override void Load()
         {
             ContextMenuPatches.Enable();
             DiscardPatches.Enable();

@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Threading.Tasks;
 using BepInEx;
-using BepInEx.Bootstrap;
-using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
+using Il2CppSystem.Threading.Tasks;
+
+using Version = SemanticVersioning.Version;
+
+#pragma warning disable IDE0161 // Not using file scoped namespace for back-compat
+#pragma warning disable IDE0300 // Using legacy collection initalization for back-compat
 
 /*
 UI Fixes Multi-Select InterOp
@@ -39,9 +43,7 @@ namespace UIFixesInterop
     /// </summary>
     internal static class MultiSelect
     {
-        private static readonly Version RequiredVersion = new Version(5, 1);
-
-        private static readonly ManualLogSource Logger = new ManualLogSource("UIFixesInterop");
+        private static readonly Version RequiredVersion = new(7, 0, 0);
 
         private static bool? UIFixesLoaded;
 
@@ -121,11 +123,8 @@ namespace UIFixesInterop
         {
             if (!UIFixesLoaded.HasValue)
             {
-                BepInEx.Logging.Logger.Sources.Add(Logger);
-
-                bool present = Chainloader.PluginInfos.TryGetValue("com.tyfon.uifixes", out PluginInfo pluginInfo);
-                bool correctVersion = present && pluginInfo.Metadata.Version >= RequiredVersion;
-                UIFixesLoaded = present && correctVersion;
+                bool present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out PluginInfo pluginInfo);
+                UIFixesLoaded = present && pluginInfo.Metadata.Version >= RequiredVersion;
 
                 if (UIFixesLoaded.Value)
                 {
@@ -135,24 +134,6 @@ namespace UIFixesInterop
                         GetCountMethod = AccessTools.Method(MultiSelectType, "GetCount");
                         GetItemsMethod = AccessTools.Method(MultiSelectType, "GetItems");
                         ApplyMethod = AccessTools.Method(MultiSelectType, "Apply");
-                    }
-                    else
-                    {
-                        Logger.LogError("UI Fixes is present but something went wrong");
-                        UIFixesLoaded = false;
-                    }
-                }
-                else
-                {
-                    if (!present)
-                    {
-                        // Check for old version
-                        present = Chainloader.PluginInfos.TryGetValue("Tyfon.UIFixes", out pluginInfo);
-                    }
-
-                    if (present && !correctVersion)
-                    {
-                        Logger.LogWarning($"UI Fixes {pluginInfo.Metadata.Version} is present but {RequiredVersion} is required, interop will not work");
                     }
                 }
             }

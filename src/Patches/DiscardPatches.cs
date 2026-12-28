@@ -1,12 +1,12 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using System.Threading.Tasks;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UIFixesInterop;
 
 namespace Discarder;
@@ -32,7 +32,7 @@ public static class DiscardPatches
         }
 
         [PatchPrefix]
-        public static bool Prefix(ItemUiContext __instance, Item item, ref Task __result)
+        public static bool Prefix(ItemUiContext __instance, Item item, ref Il2CppSystem.Threading.Tasks.Task __result)
         {
             if (InMultiDiscard || MultiSelect.Count <= 1 || !MultiSelect.Items.Contains(item))
             {
@@ -42,11 +42,11 @@ public static class DiscardPatches
             InMultiDiscard = true;
 
             __result = MultiSelect.Apply(__instance.ThrowItem, __instance)
-                .ContinueWith(t =>
+                .ContinueWith((Action<Il2CppSystem.Threading.Tasks.Task>)(t =>
                 {
                     InMultiDiscard = false;
                     DialogShown = false;
-                });
+                }));
 
             return false;
         }
@@ -63,7 +63,7 @@ public static class DiscardPatches
         }
 
         [PatchPrefix]
-        public static bool Prefix(ref string description, ref Task<bool> __result)
+        public static bool Prefix(ref string description, ref Il2CppSystem.Threading.Tasks.Task<bool> __result)
         {
             if (!InMultiDiscard)
             {
@@ -106,12 +106,12 @@ public static class DiscardPatches
                 return true;
             }
 
-            __result = Task.FromResult(Result);
+            __result = Il2CppSystem.Threading.Tasks.Task.FromResult(Result);
             return false;
         }
 
         [PatchPostfix]
-        public static async void Postfix(Task<bool> __result)
+        public static async void Postfix(Il2CppSystem.Threading.Tasks.Task<bool> __result)
         {
             Result = await __result;
         }

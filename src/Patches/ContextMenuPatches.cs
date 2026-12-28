@@ -2,7 +2,7 @@
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UIFixesInterop;
 
@@ -23,7 +23,7 @@ public static class ContextMenuPatches
         }
 
         [PatchPostfix]
-        public static void Postfix(ContextMenuButton __instance, string caption, TextMeshProUGUI ____text)
+        public static void Postfix(ContextMenuButton __instance, string caption)
         {
             if (MultiSelect.Count > 0 && caption == EItemInfoButton.Discard.ToString())
             {
